@@ -827,7 +827,7 @@ subroutine set_band_map(spectrum_name, spectrum, &
   albedo_spectrum_name, albedo_spectrum, &
   aerosol_spectrum_name, aerosol_spectrum)
 
-use realtype_rd, only: RealK
+use realtype_rd, only: RealK, RealExt
 use errormessagelength_mod, only: errormessagelength
 use ereport_mod, only: ereport
 use rad_pcf, only: i_normal, i_err_fatal
@@ -844,7 +844,8 @@ type(StrSpecData), intent(inout), target, optional :: aerosol_spectrum
 ! Local variables
 type(StrSpecData), pointer :: spec, alb_spec, aer_spec
 integer :: id_spec, i_band, i_band_exclude, index_exclude
-real(RealK) :: wavelength_short, wavelength_long, wavelength_band
+real(RealK) :: wavelength_short, wavelength_long
+real(RealExt) :: wavelength_band
 logical :: l_albedo, l_aerosol
 
 integer :: ierr = i_normal
@@ -925,7 +926,8 @@ do i_band=1, spec%basic%n_band
     if ( spec%basic%wavelength_short(index_exclude) < wavelength_long ) &
       wavelength_long = spec%basic%wavelength_short(index_exclude)
   end do
-  wavelength_band = 0.5_RealK * (wavelength_short + wavelength_long)
+  wavelength_band = 0.5_RealExt &
+    * real(wavelength_short + wavelength_long, RealExt)
   if (l_albedo) then
     spec%map%albedo_band(i_band) = get_spectral_band( &
       wavelength = wavelength_band, &
